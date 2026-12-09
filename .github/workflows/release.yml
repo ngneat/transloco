@@ -24,18 +24,18 @@ permissions:
   contents: write
   id-token: write
 
-# Per-ref group: real releases (master-only) still serialize, while a
+# Per-ref group: real releases (8.x-only on this branch) still serialize, while a
 # dry-run dispatched from a branch never queue-blocks a real release
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  # Real releases are master-only; dry-runs touch nothing remote (publish runs
+  # Real v8 releases are 8.x-only; dry-runs touch nothing remote (publish runs
   # with --dry-run; push/changelog are gated on !inputs.dry-run), so they may
   # be dispatched from any branch to test the pipeline
   gate:
-    if: ${{ github.ref == 'refs/heads/master' || inputs.dry-run }}
+    if: ${{ github.ref == 'refs/heads/8.x' || inputs.dry-run }}
     name: ${{ matrix.target }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -58,7 +58,7 @@ jobs:
 
   release:
     needs: gate
-    if: ${{ github.ref == 'refs/heads/master' || inputs.dry-run }}
+    if: ${{ github.ref == 'refs/heads/8.x' || inputs.dry-run }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -140,10 +140,10 @@ jobs:
 
       # The releases/{version} tag must be on the remote BEFORE the changelog
       # step creates the GitHub release, otherwise the API invents the tag at
-      # the old master HEAD
+      # the old 8.x HEAD
       - name: Push commit and tag
         if: ${{ !inputs.dry-run }}
-        run: git push --follow-tags origin HEAD:master
+        run: git push --follow-tags origin HEAD:8.x
 
       - name: Changelog and GitHub release
         if: ${{ !inputs.dry-run }}
@@ -154,7 +154,7 @@ jobs:
       # The changelog step commits CHANGELOG.md locally — push it too
       - name: Push changelog commit
         if: ${{ !inputs.dry-run }}
-        run: git push origin HEAD:master
+        run: git push origin HEAD:8.x
 
       - name: Summary
         if: always()
