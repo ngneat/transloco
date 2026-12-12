@@ -26,7 +26,8 @@
         "^production",
         "{workspaceRoot}/tools/vitest/**/*",
         { "env": "CI" },
-        "{workspaceRoot}/libs/transloco/src/lib/transloco-global-config.ts"
+        "{workspaceRoot}/libs/transloco/src/lib/transloco-global-config.ts",
+        "{workspaceRoot}/libs/transloco/migrations/v9/cli-scripts-table.ts"
       ],
       "outputs": ["{workspaceRoot}/coverage/libs/transloco-cli"],
       "options": {
