@@ -72,13 +72,17 @@ async function defaultTranslationsPath(input: string) {
   const { resolveProjectBasePath, listProjects } =
     await import('../keys-manager/utils/resolve-project-base-path');
   let sourceRoot = 'src';
+  let projectRoot: string | undefined;
 
   try {
     // The project owning the templates, else the default one
-    sourceRoot = resolveProjectBasePath(
+    const project = resolveProjectBasePath(
       projectOwning(input, listProjects(), resolveProjectBasePath),
       { quiet: true },
-    ).projectBasePath;
+    );
+
+    sourceRoot = project.projectBasePath;
+    projectRoot = project.projectRoot;
   } catch {
     // No project to ask, the default source root it is
   }
@@ -88,6 +92,7 @@ async function defaultTranslationsPath(input: string) {
   return detectTranslationsPath(
     sourceRoot,
     fs.existsSync(manifest) ? fs.readFileSync(manifest, 'utf8') : undefined,
+    projectRoot,
   );
 }
 

@@ -140,6 +140,29 @@ describe('runMigrateAngularI18n', () => {
       expect(exists('apps/admin/src/assets/i18n/en.json')).toBe(false);
     });
 
+    it(`GIVEN two projects, each with its own public folder, and an input in the second
+        WHEN the command runs without a translations path
+        THEN the files go to the public folder of the project owning the input`, async () => {
+      write(
+        'angular.json',
+        JSON.stringify({
+          projects: {
+            admin: { root: 'apps/admin', sourceRoot: 'apps/admin/src' },
+            shop: { root: 'apps/shop', sourceRoot: 'apps/shop/src' },
+          },
+        }),
+      );
+      write('apps/admin/public/favicon.ico', '');
+      write('apps/shop/public/favicon.ico', '');
+      write('apps/shop/src/app/a.html', '<p i18n>One</p>');
+
+      await runMigrateAngularI18n(options({ input: 'apps/shop/src/app' }));
+
+      expect(exists('apps/shop/public/i18n/en.json')).toBe(true);
+      expect(exists('apps/admin/public/i18n/en.json')).toBe(false);
+      expect(exists('public/i18n/en.json')).toBe(false);
+    });
+
     it(`GIVEN a public/i18n folder that is a link to a folder outside
         WHEN the command runs without a translations path
         THEN it fails before anything is written`, async (ctx) => {
