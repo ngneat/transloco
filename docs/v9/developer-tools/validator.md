@@ -63,6 +63,7 @@ on:
     paths:
       # Trigger when any i18n JSON file is modified
       - 'src/assets/i18n/**.json'
+      - 'public/i18n/**.json'
 
 jobs:
   validate-translations:
@@ -83,7 +84,7 @@ jobs:
       - name: Run Transloco Validator on Changed i18n Files
         run: |
           # Find the changed i18n files and run the validator on them
-          git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.sha }} | grep 'src/assets/i18n/.*\.json' | xargs -r npx transloco validate
+          git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.sha }} | grep -E '(src/assets|public)/i18n/.*\.json' | xargs -r npx transloco validate
 ```
 {% endcode %}
 {% endtab %}
