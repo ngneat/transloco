@@ -29,7 +29,6 @@ function deletePrevFiles(host: Tree, options: SchemaOptions) {
 export default function (options: SchemaOptions): Rule {
   return (host: Tree, context: SchematicContext) => {
     context.logger.warn(deprecationWarning('join'));
-    deletePrevFiles(host, options);
     const root = getTranslationsRoot(host, options);
     const files = asSchematicsException(() =>
       joinTranslations(createTreeFileReader(host), {
@@ -40,6 +39,9 @@ export default function (options: SchemaOptions): Rule {
         scopePathMap: getGlobalConfig().scopePathMap,
       }),
     );
+
+    // Only once the join succeeded, so a failure leaves the previous output.
+    deletePrevFiles(host, options);
 
     const treeSource = new EmptyTree();
     files.forEach(({ path, content }) => treeSource.create(path, content));

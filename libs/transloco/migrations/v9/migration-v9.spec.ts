@@ -1658,6 +1658,20 @@ describe('migrateConfigTypeImportSource', () => {
     );
   });
 
+  it.each([
+    `import { TranslocoGlobalConfig } from '@jsverse/transloco-utils';\nexport default {\n  langs: ['en'\n};`,
+    `import { TranslocoGlobalConfig from '@jsverse/transloco-utils';\nexport default {};`,
+    `import { getGlobalConfig } from '@jsverse/transloco-utils';\nconst x = \`unterminated`,
+  ])(
+    `GIVEN a file that fails to parse: %s
+      WHEN it is migrated
+      THEN it is left untouched but still reported as a reference`,
+    (source) => {
+      expect(migrateConfigTypeImportSource(source)).toBeNull();
+      expect(referencesConfigPackage(source)).toBe(true);
+    },
+  );
+
   it(`GIVEN source that was already migrated
       WHEN it is migrated again
       THEN nothing changes`, () => {
@@ -2710,6 +2724,23 @@ describe('migration-v9', () => {
         'will be deprecated in Transloco v10, and these files',
       );
     });
+  });
+
+  it(`GIVEN a transloco.config.ts with a syntax error
+      WHEN the migration runs
+      THEN the file is left as it was and reported`, async () => {
+    const config = `import { TranslocoGlobalConfig } from '@jsverse/transloco-utils';\nexport default {\n  langs: ['en'\n} as TranslocoGlobalConfig;`;
+    const warnings: string[] = [];
+    schematicRunner.logger.subscribe((entry) => {
+      if (entry.level === 'warn') warnings.push(entry.message);
+    });
+
+    const tree = await run((host) =>
+      host.create('/transloco.config.ts', config),
+    );
+
+    expect(tree.readContent('/transloco.config.ts')).toBe(config);
+    expect(warnings.join('\n')).toContain('/transloco.config.ts');
   });
 
   it(`GIVEN a transloco.config.ts using an enum
