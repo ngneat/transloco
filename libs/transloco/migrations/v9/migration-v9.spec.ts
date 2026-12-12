@@ -1659,6 +1659,20 @@ describe('migrateConfigTypeImportSource', () => {
     );
   });
 
+  it.each([
+    `import { TranslocoGlobalConfig } from '@jsverse/transloco-utils';\nexport default {\n  langs: ['en'\n};`,
+    `import { TranslocoGlobalConfig from '@jsverse/transloco-utils';\nexport default {};`,
+    `import { getGlobalConfig } from '@jsverse/transloco-utils';\nconst x = \`unterminated`,
+  ])(
+    `GIVEN a file that fails to parse: %s
+      WHEN it is migrated
+      THEN it is left untouched but still reported as a reference`,
+    (source) => {
+      expect(migrateConfigTypeImportSource(source)).toBeNull();
+      expect(referencesConfigPackage(source)).toBe(true);
+    },
+  );
+
   it(`GIVEN source that was already migrated
       WHEN it is migrated again
       THEN nothing changes`, () => {
@@ -2714,6 +2728,23 @@ describe('migration-v9', () => {
     });
   });
 
+  it(`GIVEN a transloco.config.ts with a syntax error
+      WHEN the migration runs
+      THEN the file is left as it was and reported`, async () => {
+    const config = `import { TranslocoGlobalConfig } from '@jsverse/transloco-utils';\nexport default {\n  langs: ['en'\n} as TranslocoGlobalConfig;`;
+    const warnings: string[] = [];
+    schematicRunner.logger.subscribe((entry) => {
+      if (entry.level === 'warn') warnings.push(entry.message);
+    });
+
+    const tree = await run((host) =>
+      host.create('/transloco.config.ts', config),
+    );
+
+    expect(tree.readContent('/transloco.config.ts')).toBe(config);
+    expect(warnings.join('\n')).toContain('/transloco.config.ts');
+  });
+
   it(`GIVEN a transloco.config.ts using an enum
       WHEN the migration runs
       THEN the file is reported as unloadable and left as is`, async () => {
@@ -2773,12 +2804,24 @@ describe('findScripts', () => {
     ).toHaveLength(1);
   });
 
+  it(`GIVEN every kind of JSON literal around the scripts
+      WHEN the scripts are located
+      THEN the file is read`, () => {
+    expect(
+      findScripts(
+        `{ "a": [true, false, null, 0, -1.5e+3, 12E2], "scripts": { "x": "y" }, "b": {} }`,
+      ),
+    ).toHaveLength(1);
+  });
+
   it.each([
     ['empty', ''],
     ['an array', '[]'],
     ['cut short', '{ "scripts": { "a": '],
     ['holding a trailing comma', '{ "scripts": { "a": "b", } }'],
     ['followed by text', '{ "scripts": {} } x'],
+    ['holding a bare word', '{ "scripts": { "a": "b" }, "c": undefined }'],
+    ['holding a malformed number', '{ "scripts": { "a": "b" }, "c": 01 }'],
   ])(
     `GIVEN a package.json that is %s
       WHEN the scripts are located
@@ -3168,6 +3211,7 @@ describe('migration-v9 npm scripts', () => {
       '/Jenkinsfile': `sh 'transloco-validator a.json'\n`,
       '/Makefile': `i18n:\n\t./node_modules/.bin/transloco-keys-manager extract\n`,
       '/scripts/build.sh': `#!/bin/sh\ntransloco-optimize dist\n`,
+      '/scripts/ci.sh': `#!/bin/sh\nnpx --no-install @jsverse/transloco-validator en.json\n`,
       '/project.json': `{ "targets": { "i18n": { "executor": "nx:run-commands", "options": { "command": "transloco-keys-manager extract" } } } }`,
       '/projects/bar/project.json': `{ "targets": { "i18n": { "options": { "command": "transloco-validator a.json" } } } }`,
     };

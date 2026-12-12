@@ -21,6 +21,9 @@ The `translate` pipes will be replaced with the `transloco` pipe.
 5. `<component [header]="'hello.world' | translate"...` will be replaced with `<component [header]="'hello.world' | transloco"...`
 6. `<component [header]="'hello.world' | translate | anotherPipe"...` will be replaced with `<component [header]="'hello.world' | transloco | anotherPipe"...`
 7. `<component [header]="'hello' | translate:params | anotherPipe"...` will be replaced with `<component [header]="'hello' | transloco:params | anotherPipe"...`
+8. `<div *ngIf="'hello' | translate as title">` will be replaced with `<div *ngIf="'hello' | transloco as title">`
+
+The pipes of the control flow blocks (`@if`, `@for`, `@switch`) and of `@let` are not replaced: migrate them by hand.
 
 ### Directives
 

@@ -1,4 +1,6 @@
+import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
+import * as os from 'node:os';
 import * as path from 'node:path';
 
 import {
@@ -259,6 +261,25 @@ describe('Join', () => {
       ).rejects.toThrow(
         /^The key "scope" is defined in both .*es\.json and .*scope\/es\.json, rename one and run the command again\.$/,
       );
+    });
+
+    it(`GIVEN an out folder from an earlier run on the disk and a failing join
+        WHEN join schematic runs
+        THEN the earlier output is left in place`, async () => {
+      const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'join-out-'));
+      const previous = path.join(outDir, 'es.json');
+      fs.writeFileSync(previous, '{}');
+      appTree.overwrite('src/assets/i18n/es.json', '{ not json');
+
+      try {
+        await expect(
+          schematicRunner.runSchematic('join', { ...options, outDir }, appTree),
+        ).rejects.toThrow(/Invalid JSON/);
+
+        expect(fs.existsSync(previous)).toBe(true);
+      } finally {
+        fs.rmSync(outDir, { recursive: true, force: true });
+      }
     });
   });
 });
