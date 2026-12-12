@@ -197,6 +197,20 @@ describe('resolveConfig config lookup', () => {
     }
   });
 
+  it(`GIVEN a config beside the package.json above a working directory whose name starts with two dots
+      WHEN the config is resolved
+      THEN its paths are taken from its folder`, () => {
+    writeConfig('.', { rootTranslationsPath: 'assets/i18n' });
+    fs.writeFileSync(path.resolve(dir, 'package.json'), '{}');
+    mkdir('..app');
+    process.chdir(path.resolve(dir, '..app'));
+    project.sourceRoot = 'src';
+
+    expect(resolveConfig({} as any).translationsPath).toBe(
+      path.resolve(dir, 'assets/i18n'),
+    );
+  });
+
   it(`GIVEN a config with absolute paths beside the package.json above the working directory
       WHEN the config is resolved
       THEN its paths are kept`, () => {

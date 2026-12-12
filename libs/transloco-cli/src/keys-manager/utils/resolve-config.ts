@@ -126,7 +126,12 @@ function rebasePaths(
   const configDir = path.dirname(path.resolve(configFile));
   const fromCwd = path.relative(configDir, cwd);
 
-  if (!fromCwd || fromCwd.startsWith('..') || path.isAbsolute(fromCwd)) {
+  if (
+    !fromCwd ||
+    fromCwd === '..' ||
+    fromCwd.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(fromCwd)
+  ) {
     return options;
   }
 
