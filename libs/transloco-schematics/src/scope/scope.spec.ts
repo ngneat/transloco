@@ -130,6 +130,18 @@ describe('scope', () => {
     },
   );
 
+  it(`GIVEN a langs option holding no language
+      WHEN the scope schematic runs
+      THEN it is rejected instead of creating files for other languages`, async () => {
+    await expect(
+      schematicRunner.runSchematic(
+        'scope',
+        { name: 'reports', project: 'bar', langs: ',,,' },
+        appTree,
+      ),
+    ).rejects.toThrow(/No language in --langs/);
+  });
+
   it(`GIVEN a comma separated langs option and the inline loader
       WHEN the scope schematic runs
       THEN the loader lists each language on its own`, async () => {

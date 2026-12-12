@@ -39,8 +39,14 @@ export interface InitStep {
 export const translationFile = (folder: string, lang: string) =>
   `${folder.replace(/[\\/]+$/, '')}/${lang}.json`;
 
+const CONTROL_ESCAPES: Record<string, string> = {
+  '\n': '\\n',
+  '\r': '\\r',
+  '\t': '\\t',
+};
+
 const escapeControl = (char: string) =>
-  ({ '\n': '\\n', '\r': '\\r', '\t': '\\t' })[char] ??
+  CONTROL_ESCAPES[char] ??
   `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`;
 
 /** A string literal the way Prettier writes it, in single quotes. */

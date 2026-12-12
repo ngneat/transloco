@@ -9,6 +9,7 @@ import {
   mergeWith,
   empty,
   chain,
+  SchematicsException,
 } from '@angular-devkit/schematics';
 import { PathFragment } from '@angular-devkit/core';
 import { ScriptTarget, createSourceFile } from 'typescript';
@@ -116,6 +117,15 @@ function getTranslationFiles(
   translationsPath: string,
 ): string[] {
   const fromOption = splitLangs(options.langs);
+
+  if (
+    !fromOption.length &&
+    coerceArray(options.langs ?? []).filter(Boolean).length
+  ) {
+    throw new SchematicsException(
+      `No language in --langs=${JSON.stringify(options.langs)}, give them as in --langs=en,fr`,
+    );
+  }
 
   return fromOption.length
     ? fromOption

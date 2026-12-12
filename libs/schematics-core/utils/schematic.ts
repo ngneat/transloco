@@ -7,8 +7,14 @@ export const NAMES = {
 
 const identifier = /^[A-Za-z_$][\w$]*$/;
 
+const CONTROL_ESCAPES: Record<string, string> = {
+  '\n': '\\n',
+  '\r': '\\r',
+  '\t': '\\t',
+};
+
 const escapeControl = (char: string) =>
-  ({ '\n': '\\n', '\r': '\\r', '\t': '\\t' })[char] ??
+  CONTROL_ESCAPES[char] ??
   `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`;
 
 /** A string literal the way Prettier writes it, in single quotes. */
