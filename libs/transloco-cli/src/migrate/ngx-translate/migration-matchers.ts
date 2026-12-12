@@ -593,7 +593,13 @@ function importTake(content: string) {
     );
   }
 
-  const imports = [...content.matchAll(/^import\s[^;]*;[^\S\r\n]*(\r?\n)?/gm)];
+  // Up to the end of the line, so a comment or a semicolon after the import
+  // stays with it. Written with or without semicolons.
+  const imports = [
+    ...content.matchAll(
+      /^import\s(?:[^'"]*?\sfrom\s*)?('|")[^'"\r\n]+\1[^\r\n]*(\r?\n)?/gm,
+    ),
+  ];
   const last = imports.at(-1);
   const eol = content.includes('\r\n') ? '\r\n' : '\n';
   const at = last ? last.index + last[0].length : 0;

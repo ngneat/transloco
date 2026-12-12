@@ -758,6 +758,49 @@ export class A {
       );
     });
 
+    it(`GIVEN a file without semicolons, whose imports add none and which has a semicolon in its code
+        WHEN take is added
+        THEN it is imported after the last import, not after the first semicolon`, () => {
+      write(
+        'app/a.ts',
+        `import { inject } from '@angular/core'
+import { TranslocoService } from '@jsverse/transloco'
+import { TranslateService } from '@ngx-translate/core'
+import {
+  Foo,
+  Bar,
+} from './foo' // the last one
+
+export class A {
+  private translate = inject(TranslateService)
+  a = this.translate.get('a')
+  b() {
+    for (let i = 0; i < 1; i++) {}
+  }
+}
+`,
+      );
+
+      migrateNgxTranslate({ input: path.join(dir, 'app') });
+
+      expect(read('app/a.ts')).toBe(`import { inject } from '@angular/core'
+import { TranslocoService } from '@jsverse/transloco'
+import {
+  Foo,
+  Bar,
+} from './foo' // the last one
+import { take } from 'rxjs/operators';
+
+export class A {
+  private translate = inject(TranslocoService)
+  a = this.translate.selectTranslate('a').pipe(take(1))
+  b() {
+    for (let i = 0; i < 1; i++) {}
+  }
+}
+`);
+    });
+
     it(`GIVEN an rxjs import with a type modifier
         WHEN take is added to it
         THEN the modifier is kept`, () => {
