@@ -21,6 +21,9 @@ interface ScriptEntry {
 
 class NotJson extends Error {}
 
+const JSON_LITERAL =
+  /^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/;
+
 /**
  * Finds the string values of the top-level `scripts` of a `package.json`
  * together with where they stand, so that one can be replaced without the file
@@ -106,7 +109,8 @@ export function findScripts(source: string): ScriptEntry[] | null {
     if (char === '{' || char === '[') return readContainer();
     if (char === '"') return readString();
 
-    const literal = /^[^\s,\]}]+/.exec(source.slice(index));
+    // Anything else is a JSON file no more: `undefined`, `01`, a bare word
+    const literal = JSON_LITERAL.exec(source.slice(index));
 
     if (!literal) throw new NotJson();
 
@@ -258,7 +262,7 @@ export function migrateCliScripts(): Rule {
       if (!source) continue;
 
       if (!isManifest(path)) {
-        if (mentionsBin(source)) others.push(path);
+        if (mentionsBin(source) || stillRunsBin(source)) others.push(path);
 
         continue;
       }
