@@ -1,6 +1,6 @@
 {
   "name": "@jsverse/transloco",
-  "version": "9.0.0-alpha.4",
+  "version": "9.0.0-alpha.5",
   "description": "The internationalization (i18n) library for Angular",
   "license": "MIT",
   "repository": {
