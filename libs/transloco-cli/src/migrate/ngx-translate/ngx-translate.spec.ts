@@ -52,6 +52,10 @@ describe('ngx-translate migration', () => {
           match: [`]="'Hello, ' + ('mom' | translate) | fooBar"`],
         },
         {
+          testCase: `<div *ngIf="'hello.world' | translate as title">`,
+          match: [`*ngIf="'hello.world' | translate as title"`],
+        },
+        {
           testCase: `<edge-wizard-step [label]="'Restore Options' | translate" [validatingMessage]="'Processing archive...'|translate"`,
           match: [
             `]="'Restore Options' | translate"`,
