@@ -10,7 +10,8 @@ const bareTranslate = new RegExp(
 
 const PIPE_CONTENT_REGEX = `\\s*([^}\\r\\n]*?\\|)\\s*(translate)\\b[^\\r\\n]*?`;
 export const PIPE_REGEX = `{{${PIPE_CONTENT_REGEX}}}`;
-export const PIPE_IN_BINDING_REGEX = `\\]=('|")${PIPE_CONTENT_REGEX}\\1`;
+/** The value of a property binding, or of a structural directive such as `*ngIf`. */
+export const PIPE_IN_BINDING_REGEX = `(?:\\]|\\*[\\w-]+)=('|")${PIPE_CONTENT_REGEX}\\1`;
 
 export interface MatcherDef {
   /** What the names of the files it applies to end with, below the input folder. */
@@ -100,8 +101,9 @@ export function generateMatchers() {
     to: (content: string) =>
       hasUnreadTemplate(content)
         ? content
-        : content.replace(
-            /(?<![a-zA-Z])TranslateModule(?![^]*from)(\.(forRoot|forChild)\(({[^}]*})*[^)]*\))?/g,
+        : // Not the one of an import, whose braces are followed by `from`.
+          content.replace(
+            /(?<![a-zA-Z])TranslateModule(?![^{}]*}\s*from\b)(\.(forRoot|forChild)\(({[^}]*})*[^)]*\))?/g,
             'TranslocoModule',
           ),
   };
@@ -216,7 +218,7 @@ function migrateImports(content: string) {
       ...content.matchAll(
         /import\s*{([^}]*)}\s*from\s*('|")@jsverse\/transloco\2/g,
       ),
-    ].flatMap(([, names]) => specifiers(names)),
+    ].flatMap(([, names]) => specifiers(names).map(withoutType)),
   );
   const added: string[] = [];
   const renamed: string[] = [];
@@ -232,7 +234,7 @@ function migrateImports(content: string) {
     (match, names: string, quote: string, module: string, eol = '') => {
       const all = specifiers(names);
       const others = all.filter((specifier) => {
-        const [name, alias] = specifier.split(/\s+as\s+/);
+        const [name, alias] = withoutType(specifier).split(/\s+as\s+/);
         const counterpart = leftForTemplates.includes(name)
           ? undefined
           : counterparts[name];
@@ -286,11 +288,11 @@ function migrateImports(content: string) {
   );
 }
 
-/** `a, b as c, type d` => `['a', 'b as c', 'd']` */
+/** `a, b as c, type d` => `['a', 'b as c', 'type d']` */
 function specifiers(names: string) {
   return names
     .split(',')
-    .map((name) => name.trim().replace(/^type\s+/, ''))
+    .map((name) => name.trim())
     .filter(Boolean);
 }
 
@@ -324,6 +326,11 @@ function langChangeEventUsages(content: string) {
     index,
     message: `LangChangeEvent has no counterpart, langChanges$ emits the language itself: type the handler as (lang: string) and use lang instead of event.lang`,
   }));
+}
+
+/** `type d` => `d` */
+function withoutType(specifier: string) {
+  return specifier.replace(/^type\s+/, '');
 }
 
 /** The calls of the TranslateService and their counterparts. */

@@ -43,7 +43,7 @@ nx e2e transloco-playground-e2e
 The CLI also has a golden suite that runs the built `transloco` bin against committed cases, see `libs/transloco-cli/tests/golden/README.md`:
 
 ```bash
-nx run transloco-cli:test-golden
+pnpm nx run transloco-cli:test-golden
 ```
 
 Run the playground app:

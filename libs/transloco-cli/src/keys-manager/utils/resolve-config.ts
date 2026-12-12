@@ -219,7 +219,8 @@ function folderAboveCwd(configFile: string | undefined) {
   const fromConfigDir = path.relative(configDir, process.cwd());
 
   return !fromConfigDir ||
-    fromConfigDir.startsWith('..') ||
+    fromConfigDir === '..' ||
+    fromConfigDir.startsWith(`..${path.sep}`) ||
     path.isAbsolute(fromConfigDir)
     ? undefined
     : configDir;
