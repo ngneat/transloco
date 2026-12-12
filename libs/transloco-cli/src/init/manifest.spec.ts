@@ -5,8 +5,8 @@ import { CliError } from '../errors';
 import { addScripts, parseManifest } from './manifest';
 
 const scripts = {
-  'i18n:extract': 'transloco extract --config transloco.config.ts',
-  'i18n:find': 'transloco find --config transloco.config.ts',
+  'i18n:extract': 'transloco extract',
+  'i18n:find': 'transloco find',
 };
 
 describe('parseManifest', () => {
@@ -67,7 +67,7 @@ describe('addScripts', () => {
     const text = `{\n  "name": "app",\n  "scripts": {\n    "build": "tsc"\n  },\n  "license": "MIT"\n}\n`;
 
     expect(addScripts(text, scripts)).toBe(
-      `{\n  "name": "app",\n  "scripts": {\n    "build": "tsc",\n    "i18n:extract": "transloco extract --config transloco.config.ts",\n    "i18n:find": "transloco find --config transloco.config.ts"\n  },\n  "license": "MIT"\n}\n`,
+      `{\n  "name": "app",\n  "scripts": {\n    "build": "tsc",\n    "i18n:extract": "transloco extract",\n    "i18n:find": "transloco find"\n  },\n  "license": "MIT"\n}\n`,
     );
   });
 
@@ -76,12 +76,8 @@ describe('addScripts', () => {
       THEN they are written with four spaces`, () => {
     const text = `{\n    "name": "app",\n    "scripts": {\n        "build": "tsc"\n    }\n}\n`;
 
-    expect(
-      addScripts(text, {
-        'i18n:find': 'transloco find --config transloco.config.ts',
-      }),
-    ).toBe(
-      `{\n    "name": "app",\n    "scripts": {\n        "build": "tsc",\n        "i18n:find": "transloco find --config transloco.config.ts"\n    }\n}\n`,
+    expect(addScripts(text, { 'i18n:find': 'transloco find' })).toBe(
+      `{\n    "name": "app",\n    "scripts": {\n        "build": "tsc",\n        "i18n:find": "transloco find"\n    }\n}\n`,
     );
   });
 
@@ -90,12 +86,8 @@ describe('addScripts', () => {
       THEN they are written with tabs`, () => {
     const text = `{\n\t"name": "app",\n\t"scripts": {\n\t\t"build": "tsc"\n\t}\n}\n`;
 
-    expect(
-      addScripts(text, {
-        'i18n:find': 'transloco find --config transloco.config.ts',
-      }),
-    ).toBe(
-      `{\n\t"name": "app",\n\t"scripts": {\n\t\t"build": "tsc",\n\t\t"i18n:find": "transloco find --config transloco.config.ts"\n\t}\n}\n`,
+    expect(addScripts(text, { 'i18n:find': 'transloco find' })).toBe(
+      `{\n\t"name": "app",\n\t"scripts": {\n\t\t"build": "tsc",\n\t\t"i18n:find": "transloco find"\n\t}\n}\n`,
     );
   });
 
@@ -107,7 +99,7 @@ describe('addScripts', () => {
     const result = addScripts(text, scripts);
 
     expect(result).toBe(
-      `{\r\n  "name": "app",\r\n  "scripts": {\r\n    "build": "tsc",\r\n    "i18n:extract": "transloco extract --config transloco.config.ts",\r\n    "i18n:find": "transloco find --config transloco.config.ts"\r\n  }\r\n}\r\n`,
+      `{\r\n  "name": "app",\r\n  "scripts": {\r\n    "build": "tsc",\r\n    "i18n:extract": "transloco extract",\r\n    "i18n:find": "transloco find"\r\n  }\r\n}\r\n`,
     );
     expect(result.replaceAll('\r\n', '')).not.toContain('\n');
   });
@@ -117,12 +109,8 @@ describe('addScripts', () => {
       THEN it still has none`, () => {
     const text = `{\n  "scripts": {\n    "build": "tsc"\n  }\n}`;
 
-    expect(
-      addScripts(text, {
-        'i18n:find': 'transloco find --config transloco.config.ts',
-      }),
-    ).toBe(
-      `{\n  "scripts": {\n    "build": "tsc",\n    "i18n:find": "transloco find --config transloco.config.ts"\n  }\n}`,
+    expect(addScripts(text, { 'i18n:find': 'transloco find' })).toBe(
+      `{\n  "scripts": {\n    "build": "tsc",\n    "i18n:find": "transloco find"\n  }\n}`,
     );
   });
 
@@ -132,7 +120,7 @@ describe('addScripts', () => {
     const text = `{\n  "name": "app",\n  "version": "1.0.0"\n}\n`;
 
     expect(addScripts(text, scripts)).toBe(
-      `{\n  "name": "app",\n  "version": "1.0.0",\n  "scripts": {\n    "i18n:extract": "transloco extract --config transloco.config.ts",\n    "i18n:find": "transloco find --config transloco.config.ts"\n  }\n}\n`,
+      `{\n  "name": "app",\n  "version": "1.0.0",\n  "scripts": {\n    "i18n:extract": "transloco extract",\n    "i18n:find": "transloco find"\n  }\n}\n`,
     );
   });
 
@@ -141,9 +129,7 @@ describe('addScripts', () => {
       THEN the keys keep their order`, () => {
     const text = `{\n  "scripts": {\n    "z": "1",\n    "a": "2"\n  },\n  "name": "app",\n  "dependencies": {}\n}\n`;
 
-    const result = addScripts(text, {
-      'i18n:find': 'transloco find --config transloco.config.ts',
-    });
+    const result = addScripts(text, { 'i18n:find': 'transloco find' });
 
     expect(Object.keys(JSON.parse(result))).toEqual([
       'scripts',
@@ -161,13 +147,13 @@ describe('addScripts', () => {
       WHEN scripts are added
       THEN it stays on one line`, () => {
     const result = addScripts('{"name":"app"}', {
-      'i18n:find': 'transloco find --config transloco.config.ts',
+      'i18n:find': 'transloco find',
     });
 
     expect(result).not.toContain('\n');
     expect(JSON.parse(result)).toEqual({
       name: 'app',
-      scripts: { 'i18n:find': 'transloco find --config transloco.config.ts' },
+      scripts: { 'i18n:find': 'transloco find' },
     });
   });
 });

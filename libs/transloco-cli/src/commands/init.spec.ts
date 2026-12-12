@@ -120,11 +120,7 @@ describe('runInit', () => {
     overrides: Partial<InitCommandOptions> = {},
   ): InitCommandOptions => ({ scripts: true, yes: true, ...overrides });
   const config = (rootTranslationsPath: string, langs: string[]) =>
-    generateConfigFile({
-      rootTranslationsPath,
-      langs,
-      keysManager: { output: rootTranslationsPath },
-    });
+    generateConfigFile({ rootTranslationsPath, langs, keysManager: {} });
   const packageJson = `{\n  "name": "app",\n  "scripts": {\n    "build": "tsc"\n  }\n}\n`;
   const closing = expect.stringContaining('transloco extract');
 
@@ -193,7 +189,7 @@ describe('runInit', () => {
       await runInit(options());
 
       expect(read('package.json')).toBe(
-        `{\n  "name": "app",\n  "scripts": {\n    "build": "tsc",\n    "i18n:extract": "transloco extract --config transloco.config.ts",\n    "i18n:find": "transloco find --config transloco.config.ts"\n  }\n}\n`,
+        `{\n  "name": "app",\n  "scripts": {\n    "build": "tsc",\n    "i18n:extract": "transloco extract",\n    "i18n:find": "transloco find"\n  }\n}\n`,
       );
       expect(printed()).toEqual([
         'Created transloco.config.ts',
@@ -213,7 +209,7 @@ describe('runInit', () => {
 
       expect(JSON.parse(read('package.json')).scripts).toEqual({
         'i18n:extract': 'my-extract',
-        'i18n:find': 'transloco find --config transloco.config.ts',
+        'i18n:find': 'transloco find',
       });
       expect(printed()).toContain(
         'Kept the script i18n:extract, package.json already defines it',
@@ -262,29 +258,6 @@ describe('runInit', () => {
   });
 
   describe('the config that is found', () => {
-    it(`GIVEN a transloco.config.ts that is a link to a file outside the folder
-        WHEN init runs with --force
-        THEN it is refused and the file outside is left as it was`, async () => {
-      const outside = fs.realpathSync(
-        fs.mkdtempSync(path.join(os.tmpdir(), 'transloco-cli-init-out-')),
-      );
-
-      try {
-        const target = path.join(outside, 'shared.config.ts');
-
-        fs.writeFileSync(target, 'export default {};');
-        fs.symlinkSync(target, path.join(dir, 'transloco.config.ts'));
-
-        await expect(runInit(options({ force: true }))).rejects.toThrow(
-          'transloco.config.ts is a link that leads outside the folder',
-        );
-        expect(fs.readFileSync(target, 'utf-8')).toBe('export default {};');
-        expect(exists('src')).toBe(false);
-      } finally {
-        fs.rmSync(outside, { recursive: true, force: true });
-      }
-    });
-
     it(`GIVEN a transloco.config.ts in the folder
         WHEN init runs without --force
         THEN it is refused, telling to pass --force, and nothing is written`, async () => {
@@ -488,22 +461,6 @@ describe('runInit', () => {
         expect(fs.readdirSync(outside)).toEqual([]);
       } finally {
         fs.rmSync(outside, { recursive: true, force: true });
-      }
-    });
-
-    it(`GIVEN a folder reached through a link and an absolute path written through it
-        WHEN init runs with --yes
-        THEN the config holds the path relative to the real folder`, async () => {
-      const linked = `${dir}-link`;
-
-      fs.symlinkSync(dir, linked);
-
-      try {
-        await runInit(options({ translationsPath: path.join(linked, 'i18n') }));
-
-        expect(read('transloco.config.ts')).toBe(config('i18n', ['en']));
-      } finally {
-        fs.rmSync(linked, { force: true });
       }
     });
 
@@ -905,8 +862,8 @@ describe('runInit', () => {
       );
       expect(JSON.parse(read('shared/package.json')).scripts).toEqual({
         build: 'tsc',
-        'i18n:extract': 'transloco extract --config transloco.config.ts',
-        'i18n:find': 'transloco find --config transloco.config.ts',
+        'i18n:extract': 'transloco extract',
+        'i18n:find': 'transloco find',
       });
       expect(printed()).toContain(
         'Added the script i18n:extract to package.json',

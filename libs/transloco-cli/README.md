@@ -122,7 +122,7 @@ Both migrations only read the marks and the names they know, so go through the d
 transloco init
 ```
 
-Prepares a project for the CLI. It writes `transloco.config.ts` in the working directory, creates the translation files that don't exist yet and adds the `i18n:extract` and `i18n:find` scripts to `package.json`. It installs nothing and changes no source code. The config is the one `ng add @jsverse/transloco` generates, holding `rootTranslationsPath`, `langs` and the translations folder as the `keysManager` output, and the scripts pass it with `--config transloco.config.ts`, as a search for the config starts in the source root. Each translation file is `{}` until `transloco extract` fills it.
+Prepares a project for the CLI. It writes `transloco.config.ts` in the working directory, creates the translation files that don't exist yet and adds the `i18n:extract` and `i18n:find` scripts to `package.json`. It installs nothing and changes no source code. The config is the one `ng add @jsverse/transloco` generates, holding `rootTranslationsPath` and `langs`, and each translation file is `{}` until `transloco extract` fills it.
 
 In a terminal it asks for what the options didn't give: the languages (separated by spaces or commas, `en` unless you type others), the translations folder (`src/assets/i18n`), whether to create the missing translation files and whether to add the scripts. Nothing is written before the last question is answered, and cancelling one with Ctrl-C or Esc writes nothing and exits with `130`.
 

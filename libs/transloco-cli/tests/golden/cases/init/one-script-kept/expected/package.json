@@ -2,6 +2,6 @@
   "name": "app",
   "scripts": {
     "i18n:find": "transloco find --emit-error-on-extra-keys",
-    "i18n:extract": "transloco extract --config transloco.config.ts"
+    "i18n:extract": "transloco extract"
   }
 }

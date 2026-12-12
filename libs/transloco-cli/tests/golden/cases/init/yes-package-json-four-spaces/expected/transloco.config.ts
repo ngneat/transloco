@@ -3,7 +3,7 @@ import type { TranslocoGlobalConfig } from '@jsverse/transloco';
 const config: TranslocoGlobalConfig = {
   rootTranslationsPath: 'src/assets/i18n',
   langs: [ 'en' ],
-  keysManager: { output: 'src/assets/i18n' }
+  keysManager: {}
 };
 
 export default config;

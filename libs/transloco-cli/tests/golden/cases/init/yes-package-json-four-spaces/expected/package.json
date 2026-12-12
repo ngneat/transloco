@@ -2,7 +2,7 @@
     "name": "app",
     "scripts": {
         "start": "ng serve",
-        "i18n:extract": "transloco extract --config transloco.config.ts",
-        "i18n:find": "transloco find --config transloco.config.ts"
+        "i18n:extract": "transloco extract",
+        "i18n:find": "transloco find"
     }
 }
