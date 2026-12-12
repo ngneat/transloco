@@ -104,6 +104,8 @@ function lineEndingAround(source: string, start: number, end: number): string {
  *
  * A name the file already imports, unaliased, from its new package is not
  * imported a second time: it only leaves the utils import.
+ *
+ * A file that does not parse is left untouched, and `null` is returned.
  */
 export function migrateConfigTypeImportSource(
   source: string,
@@ -118,6 +120,14 @@ export function migrateConfigTypeImportSource(
     ts.ScriptTarget.Latest,
     true,
   );
+
+  // The parser recovers from syntax errors rather than throwing. Offsets in a
+  // tree built around one can't be trusted, so such a file is left untouched
+  // (it is still reported by `referencesConfigPackage`).
+  const { parseDiagnostics } = file as unknown as {
+    parseDiagnostics?: readonly unknown[];
+  };
+  if (parseDiagnostics?.length) return null;
 
   const importsUnaliased = (packageName: string, name: string) =>
     file.statements.some(
