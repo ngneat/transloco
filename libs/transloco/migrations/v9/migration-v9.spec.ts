@@ -2924,6 +2924,34 @@ describe('findScripts', () => {
     expect(findScripts(source)?.map(({ name }) => name)).toEqual(['c']);
   });
 
+  it(`GIVEN a later scripts key that is not an object
+      WHEN the scripts are located
+      THEN the earlier scripts do not count`, () => {
+    expect(findScripts(`{ "scripts": { "a": "b" }, "scripts": null }`)).toEqual(
+      [],
+    );
+  });
+
+  it(`GIVEN two scripts of one name
+      WHEN the scripts are located
+      THEN only the last counts`, () => {
+    expect(
+      findScripts(`{ "scripts": { "a": "b", "a": "c" } }`)?.map(
+        ({ value }) => value,
+      ),
+    ).toEqual(['c']);
+  });
+
+  it(`GIVEN a manifest nested deeper than the stack
+      WHEN the scripts are located
+      THEN it is left alone instead of throwing`, () => {
+    const depth = 50000;
+
+    expect(
+      findScripts(`{ "a": ${'['.repeat(depth)}${']'.repeat(depth)} }`),
+    ).toBeNull();
+  });
+
   it(`GIVEN a byte order mark in front of the file
       WHEN the scripts are located
       THEN it is skipped`, () => {
@@ -4063,6 +4091,7 @@ describe('migration-v9 npm scripts', () => {
       '/Dockerfile': `FROM node\nRUN npx transloco-optimize dist\n`,
       '/Dockerfile.prod': `FROM node\nRUN transloco-optimize dist\n`,
       '/docker-compose.yml': `services:\n  i18n:\n    command: transloco-keys-manager extract\n`,
+      '/compose.yaml': `services:\n  i18n:\n    command: transloco-keys-manager extract\n`,
       '/docker-compose.override.yml': `services:\n  i18n:\n    command: transloco-keys-manager extract\n`,
       '/Taskfile.yml': `tasks:\n  i18n:\n    cmds:\n      - transloco-scoped-libs\n`,
       '/justfile': `i18n:\n    transloco-keys-manager extract\n`,
