@@ -3168,6 +3168,7 @@ describe('migration-v9 npm scripts', () => {
       '/Jenkinsfile': `sh 'transloco-validator a.json'\n`,
       '/Makefile': `i18n:\n\t./node_modules/.bin/transloco-keys-manager extract\n`,
       '/scripts/build.sh': `#!/bin/sh\ntransloco-optimize dist\n`,
+      '/scripts/ci.sh': `#!/bin/sh\nnpx --no-install @jsverse/transloco-validator en.json\n`,
       '/project.json': `{ "targets": { "i18n": { "executor": "nx:run-commands", "options": { "command": "transloco-keys-manager extract" } } } }`,
       '/projects/bar/project.json': `{ "targets": { "i18n": { "options": { "command": "transloco-validator a.json" } } } }`,
     };

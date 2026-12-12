@@ -31,7 +31,7 @@ nx migrate @jsverse/transloco  # Nx
 - The package moved into the main repo and joined the shared version line, so it jumps from `8.1.1` to `9.0.0`.
 - `@angular/compiler` peer dependency is now `>=v20` and `typescript` is now `>=5.8`.
 - Removed `@jsverse/transloco-keys-manager/marker`: `marker` is now exported by `@jsverse/transloco`. The package root `@jsverse/transloco-keys-manager` has no entry point anymore either, so the package exports nothing but its bin. The extractor only reads the keys of a `marker` imported from `@jsverse/transloco`. `ng update` rewrites the `marker` imports from both old paths, adding `marker` to an existing `@jsverse/transloco` import when the file has one.
-- Removed `TranslocoExtractKeysWebpackPlugin`, the other export of the package root, since Angular's default builder no longer uses webpack. There is no replacement that watches: `transloco extract` has no `--watch` option, it extracts once and exits. Run it before your dev server starts, as in `"start": "transloco extract && ng serve"`, and again whenever the keys should be refreshed. `ng update` lists the files that still reference the plugin.
+- Removed `TranslocoExtractKeysWebpackPlugin`, the other export of the package root, since Angular's default builder no longer uses webpack. There is no replacement that watches: `transloco extract` has no `--watch` option, it extracts once and exits. Install `@jsverse/transloco-cli` for the `transloco` bin, and run it before your dev server starts, as in `"start": "transloco extract && ng serve"`, and again whenever the keys should be refreshed. `ng update` lists the files that still reference the plugin.
 
 ## Transloco Scoped Libs
 

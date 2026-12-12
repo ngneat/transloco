@@ -258,7 +258,7 @@ export function migrateCliScripts(): Rule {
       if (!source) continue;
 
       if (!isManifest(path)) {
-        if (mentionsBin(source)) others.push(path);
+        if (mentionsBin(source) || stillRunsBin(source)) others.push(path);
 
         continue;
       }
