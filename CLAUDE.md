@@ -77,7 +77,7 @@ All libraries and the playground use **Vitest** for unit tests, via the `@nx/vit
 
 Test utility: `@ngneat/spectator` (imported from `@ngneat/spectator/vitest`) for Angular component testing. Schematic tests (`SchematicTestRunner`) load `.ts` factories through a `@swc-node/register` require hook in `tools/vitest/setup-schematics.ts`.
 
-The CLI also has a black-box golden suite (`nx run transloco-cli:test-golden`, or `pnpm ci:golden`): every case under `libs/transloco-cli/tests/golden/cases` runs the built `transloco` bin in a throwaway directory and compares the files it wrote, its exit code and, where it is part of the contract, its output. Cases are regenerated with `GOLDEN_UPDATE=1` (see `libs/transloco-cli/tests/golden/README.md`), and existing golden cases are not edited unless the behaviour they pin down is meant to change.
+The CLI also has a black-box golden suite (`pnpm nx run transloco-cli:test-golden`, or `pnpm ci:golden`): every case under `libs/transloco-cli/tests/golden/cases` runs the built `transloco` bin in a throwaway directory and compares the files it wrote, its exit code and, where it is part of the contract, its output. Cases are regenerated with `GOLDEN_UPDATE=1` (see `libs/transloco-cli/tests/golden/README.md`), and existing golden cases are not edited unless the behaviour they pin down is meant to change.
 
 ### TypeScript Path Aliases
 
