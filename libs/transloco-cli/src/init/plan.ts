@@ -7,10 +7,13 @@ export const manifestFileName = 'package.json';
 export const defaultLangs = ['en'];
 export const defaultTranslationsPath = 'src/assets/i18n';
 
-/** The scripts to add, the way the keys manager schematic adds them. */
+/**
+ * The scripts to add. They name the config, as a search for it starts in the
+ * source root, which a config in the working directory is not part of.
+ */
 export const scripts = {
-  'i18n:extract': 'transloco extract',
-  'i18n:find': 'transloco find',
+  'i18n:extract': `transloco extract --config ${configFileName}`,
+  'i18n:find': `transloco find --config ${configFileName}`,
 };
 
 export interface InitAnswers {
@@ -44,12 +47,13 @@ export const translationFile = (folder: string, lang: string) =>
 
 /**
  * The config file the way `ng add @jsverse/transloco` generates it, which has
- * no line break at its end.
+ * no line break at its end. The output is set to the translations folder, as
+ * extract writes to its own default folder otherwise.
  */
 export function generateConfigFile(config: {
   rootTranslationsPath: string;
   langs: string[];
-  keysManager: Record<string, never>;
+  keysManager: { output: string };
 }) {
   return `import type { TranslocoGlobalConfig } from '@jsverse/transloco';
 
@@ -73,7 +77,7 @@ export function planInit(answers: InitAnswers, state: InitState): InitStep[] {
       content: generateConfigFile({
         rootTranslationsPath: answers.translationsPath,
         langs: answers.langs,
-        keysManager: {},
+        keysManager: { output: answers.translationsPath },
       }),
     },
   });

@@ -2,4 +2,4 @@ Created transloco.config.ts
 Created src/assets/i18n/en.json
 Kept the script i18n:extract, package.json already defines it
 Kept the script i18n:find, package.json already defines it
-Done. Run `transloco extract` to collect the keys of your project into the translation files.
+Done. Run `transloco extract --config transloco.config.ts` to collect the keys of your project into the translation files.

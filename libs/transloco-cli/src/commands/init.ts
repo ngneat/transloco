@@ -20,7 +20,7 @@ import {
   writeProblem,
 } from '../init/validation';
 import { outputFile } from '../utils/file-system';
-import { contains, lstat } from '../utils/real-path';
+import { contains, locate, lstat } from '../utils/real-path';
 
 const name = 'Init';
 const cancelledExitCode = 130;
@@ -133,7 +133,7 @@ export async function runInit({
 }
 
 const nextStep =
-  'Done. Run `transloco extract` to collect the keys of your project into the translation files.';
+  'Done. Run `transloco extract --config transloco.config.ts` to collect the keys of your project into the translation files.';
 
 /**
  * Nothing is written unless everything can be: a file system problem found
@@ -208,7 +208,10 @@ function assertTranslationsPath(translationsPath: string) {
 /** The config is committed, which an absolute path in it would tie to one machine. */
 const relativeToCwd = (folder: string) =>
   path.isAbsolute(folder)
-    ? path.relative('', folder).split(path.sep).join('/') || '.'
+    ? path
+        .relative(fs.realpathSync(process.cwd()), locate(folder).real)
+        .split(path.sep)
+        .join('/') || '.'
     : folder;
 
 /**
@@ -245,6 +248,17 @@ function assertConfigCanBeWritten(force: boolean) {
     throw new CliError(
       `Transloco ${name}: ${configFileName} already exists. Pass --force to overwrite it.`,
     );
+  }
+
+  // The write goes through a link, which must not carry it out of the folder
+  if (lstat(target)?.isSymbolicLink()) {
+    const { real, unresolvable } = locate(target);
+
+    if (unresolvable || !contains(fs.realpathSync(process.cwd()), real)) {
+      throw new CliError(
+        `Transloco ${name}: ${configFileName} is a link that leads outside the folder, and init writes only inside it.`,
+      );
+    }
   }
 }
 

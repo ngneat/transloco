@@ -42,10 +42,10 @@ describe('generateConfigFile', () => {
       generateConfigFile({
         rootTranslationsPath: 'src/assets/i18n',
         langs: ['en'],
-        keysManager: {},
+        keysManager: { output: 'src/assets/i18n' },
       }),
     ).toBe(
-      "import type { TranslocoGlobalConfig } from '@jsverse/transloco';\n\nconst config: TranslocoGlobalConfig = {\n  rootTranslationsPath: 'src/assets/i18n',\n  langs: [ 'en' ],\n  keysManager: {}\n};\n\nexport default config;",
+      "import type { TranslocoGlobalConfig } from '@jsverse/transloco';\n\nconst config: TranslocoGlobalConfig = {\n  rootTranslationsPath: 'src/assets/i18n',\n  langs: [ 'en' ],\n  keysManager: { output: 'src/assets/i18n' }\n};\n\nexport default config;",
     );
   });
 
@@ -56,10 +56,10 @@ describe('generateConfigFile', () => {
       generateConfigFile({
         rootTranslationsPath: 'projects/shop/src/assets/i18n',
         langs: ['en', 'es', 'fr', 'de'],
-        keysManager: {},
+        keysManager: { output: 'projects/shop/src/assets/i18n' },
       }),
     ).toBe(
-      "import type { TranslocoGlobalConfig } from '@jsverse/transloco';\n\nconst config: TranslocoGlobalConfig = {\n  rootTranslationsPath: 'projects/shop/src/assets/i18n',\n  langs: [ 'en', 'es', 'fr', 'de' ],\n  keysManager: {}\n};\n\nexport default config;",
+      "import type { TranslocoGlobalConfig } from '@jsverse/transloco';\n\nconst config: TranslocoGlobalConfig = {\n  rootTranslationsPath: 'projects/shop/src/assets/i18n',\n  langs: [ 'en', 'es', 'fr', 'de' ],\n  keysManager: { output: 'projects/shop/src/assets/i18n' }\n};\n\nexport default config;",
     );
   });
 
@@ -71,7 +71,7 @@ describe('generateConfigFile', () => {
     const file = generateConfigFile({
       rootTranslationsPath: 'src/assets/i18n',
       langs,
-      keysManager: {},
+      keysManager: { output: 'src/assets/i18n' },
     });
 
     expect(file).not.toContain('more item');
@@ -109,7 +109,7 @@ describe('planInit', () => {
       generateConfigFile({
         rootTranslationsPath: 'src/assets/i18n',
         langs: ['en'],
-        keysManager: {},
+        keysManager: { output: 'src/assets/i18n' },
       }),
     );
     expect(steps[1].write?.content).toBe('{}\n');
@@ -194,8 +194,8 @@ describe('planInit', () => {
         'Added the script i18n:find to package.json',
       ]);
       expect(JSON.parse(steps[1].write!.content).scripts).toEqual({
-        'i18n:extract': 'transloco extract',
-        'i18n:find': 'transloco find',
+        'i18n:extract': 'transloco extract --config transloco.config.ts',
+        'i18n:find': 'transloco find --config transloco.config.ts',
       });
     });
 
@@ -213,7 +213,7 @@ describe('planInit', () => {
       ]);
       expect(JSON.parse(steps[2].write!.content).scripts).toEqual({
         'i18n:extract': 'my-extract',
-        'i18n:find': 'transloco find',
+        'i18n:find': 'transloco find --config transloco.config.ts',
       });
     });
 
@@ -224,7 +224,10 @@ describe('planInit', () => {
         answers({ createTranslationFiles: false }),
         state(
           [],
-          manifest({ 'i18n:extract': 'a', 'i18n:find': 'transloco find' }),
+          manifest({
+            'i18n:extract': 'a',
+            'i18n:find': 'transloco find --config transloco.config.ts',
+          }),
         ),
       );
 
@@ -303,7 +306,7 @@ describe('planInit', () => {
       );
 
       expect(steps[1].write?.content).toBe(
-        '{\r\n    "name": "app",\r\n    "scripts": {\r\n        "i18n:extract": "transloco extract",\r\n        "i18n:find": "transloco find"\r\n    }\r\n}\r\n',
+        '{\r\n    "name": "app",\r\n    "scripts": {\r\n        "i18n:extract": "transloco extract --config transloco.config.ts",\r\n        "i18n:find": "transloco find --config transloco.config.ts"\r\n    }\r\n}\r\n',
       );
     });
   });
