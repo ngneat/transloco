@@ -25,6 +25,8 @@ export interface TranslateOptions {
    * insists on are only checked when this is given.
    */
   pathExists?: (path: string) => boolean | undefined;
+  /** The names of the scripts of the manifest: `yarn <name>` runs a script before a bin of that name. */
+  scriptNames?: ReadonlySet<string>;
 }
 
 export const LEGACY_BINS: readonly LegacyBin[] = [
@@ -132,6 +134,8 @@ interface Candidate {
   /** The part of the bin word that names the bin. */
   nameStart: number;
   nameEnd: number;
+  /** Whether the bin is run by the path of its file: `./node_modules/.bin/transloco-validator`. */
+  viaPath: boolean;
   /** What follows the bin in its command. */
   args: SimpleCommand;
 }
@@ -159,8 +163,12 @@ function binOfPath(word: Word) {
  * Looks for a bin at the start of a command, behind the assignments and the
  * wrappers that only pass the command on: `FOO=1 npx -y transloco-optimize dist`.
  */
-function findCandidate(command: SimpleCommand): Lookup {
+function findCandidate(
+  command: SimpleCommand,
+  scriptNames?: ReadonlySet<string>,
+): Lookup {
   let index = 0;
+  let yarn = false;
   /** Whether a wrapper that runs a bin by name stands in front. */
   let runner = false;
   let installs = false;
@@ -221,6 +229,7 @@ function findCandidate(command: SimpleCommand): Lookup {
       skipFlags(PNPM_FLAGS);
     } else if (head === 'yarn') {
       runner = true;
+      yarn = true;
       index += next === 'run' ? 2 : 1;
       skipFlags(YARN_FLAGS);
     } else {
@@ -282,6 +291,18 @@ function findCandidate(command: SimpleCommand): Lookup {
     };
   }
 
+  // Yarn runs a script of the manifest before it looks for a bin of that name
+  const shadow = [named.bin, 'transloco'].find((name) =>
+    scriptNames?.has(name),
+  );
+
+  if (yarn && shadow && !BIN_PATH.test(word.value)) {
+    return {
+      kind: 'unsupported',
+      reason: `a script of the package.json is named '${shadow}', which yarn runs in place of the bin`,
+    };
+  }
+
   return {
     kind: 'candidate',
     candidate: {
@@ -291,6 +312,7 @@ function findCandidate(command: SimpleCommand): Lookup {
       bin: named.bin,
       nameStart: named.nameStart,
       nameEnd: word.end,
+      viaPath: BIN_PATH.test(word.value),
       args: command.slice(index + 1),
     },
   };
@@ -298,10 +320,14 @@ function findCandidate(command: SimpleCommand): Lookup {
 
 /** Whether the command is a `cd` or a `pushd`. */
 function changesFolder(command: SimpleCommand) {
-  const head = command.find(
+  const words = command.filter(
     (token): token is Word =>
       isWord(token) && !ASSIGNMENT.test(token.raw) && !KEYWORDS.has(token.raw),
   );
+  // `command cd app` and `builtin cd app` change the folder as well
+  const head = ['command', 'builtin'].includes(words[0]?.value)
+    ? words[1]
+    : words[0];
 
   return head?.value === 'cd' || head?.value === 'pushd';
 }
@@ -333,6 +359,10 @@ const stopAt = (reason: string): { reason: string } => ({ reason });
 
 /** The edit that removes `start`-`end` and a space next to it, so that no double space is left behind. */
 function removal(script: string, start: number, end: number): Edit {
+  // `-d 2 -a>out`: the blank in front keeps `2` from becoming `2>out`
+  if (script[end] === '>' || script[end] === '<')
+    return { start, end, text: '' };
+
   let after = end;
 
   while (script[after] === ' ' || script[after] === '\t') after++;
@@ -509,6 +539,13 @@ function translateCandidate(
     const text = word.value;
 
     if (!text.startsWith('-')) {
+      // A file the glob matches can start with a dash, where the new bin reads an option
+      if (!word.quoted && /^[*?[]/.test(text)) {
+        return stopAt(
+          `'${text}' can match a file whose name starts with a dash, which the new bin reads as an option`,
+        );
+      }
+
       if (invocation.positionals === 'none') {
         return stopAt(
           `${candidate.bin} is given '${text}', which it does not take`,
@@ -720,7 +757,18 @@ export function translateScript(
 ): ScriptTranslation {
   if (!NAMES_A_BIN.test(script)) return { kind: 'none' };
 
-  const commands = parseScript(script);
+  let commands: ReturnType<typeof parseScript>;
+
+  try {
+    commands = parseScript(script);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+
+    return {
+      kind: 'left',
+      reason: 'the script nests quotes and substitutions too deep to be read',
+    };
+  }
 
   if (!commands) {
     return {
@@ -735,7 +783,7 @@ export function translateScript(
   let folderChanged = false;
 
   for (const command of commands) {
-    const lookup = findCandidate(command);
+    const lookup = findCandidate(command, options.scriptNames);
 
     if (lookup.kind === 'unsupported')
       return { kind: 'left', reason: lookup.reason };
@@ -748,6 +796,13 @@ export function translateScript(
       folderChanged ||= changesFolder(command);
 
       continue;
+    }
+
+    if (folderChanged && lookup.candidate.viaPath) {
+      return {
+        kind: 'left',
+        reason: `the script changes folder before ${lookup.candidate.bin} is run by the path of its file, which is not where the transloco bin is installed`,
+      };
     }
 
     const outcome = translateCandidate(
