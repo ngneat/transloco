@@ -374,6 +374,22 @@ describe('runInit', () => {
       expect(read('transloco.config.ts')).toBe(config('i18n', ['en']));
       expect(exists('i18n/en.json')).toBe(true);
     });
+
+    it(`GIVEN a folder reached through a link and an absolute path written through it
+        WHEN init runs with --yes
+        THEN the config holds the path relative to the real folder`, async () => {
+      const linked = `${dir}-link`;
+
+      fs.symlinkSync(dir, linked);
+
+      try {
+        await runInit(options({ translationsPath: path.join(linked, 'i18n') }));
+
+        expect(read('transloco.config.ts')).toBe(config('i18n', ['en']));
+      } finally {
+        fs.rmSync(linked, { force: true });
+      }
+    });
   });
 
   describe('the config that is found', () => {
