@@ -14,7 +14,7 @@ nx migrate @jsverse/transloco  # Nx
 - `@angular/core` peer dependency is now `>=v20`.
 - `rxjs` peer dependency is now `^6.5.3 || ^7.4.0`.
 - `marker`, which marks a key for extraction, is now exported by `@jsverse/transloco`. It used to come from `@jsverse/transloco-keys-manager/marker`, which was removed (see Transloco Keys Manager below).
-- `@jsverse/transloco` no longer depends on `@jsverse/transloco-utils`. The `TranslocoGlobalConfig` type is now exported by `@jsverse/transloco`, and `getGlobalConfig` by `@jsverse/transloco-cli`. `ng update` rewrites these imports, and adds `@jsverse/transloco-cli` to `devDependencies` when it starts importing it. The config the `ng-add` schematic generates imports the type from `@jsverse/transloco`.
+- `@jsverse/transloco` no longer depends on `@jsverse/transloco-utils`. The `TranslocoGlobalConfig` type is now exported by `@jsverse/transloco`, and `getGlobalConfig` by `@jsverse/transloco-cli`. `ng update` rewrites these imports, and adds `@jsverse/transloco-cli` to `devDependencies` when it starts importing it. The config the `ng-add` schematic generates imports the type from `@jsverse/transloco`. Namespace imports and `require()` calls of `@jsverse/transloco-utils` are not rewritten, the migration reports them with a warning. Rewrite them, or add `@jsverse/transloco-utils` to your `package.json` if you keep using it, since `@jsverse/transloco` no longer installs it.
 - `@jsverse/transloco-utils` is superseded and keeps working, unchanged. It will be deprecated on npm in Transloco v10. The doc comments of both of its exports name what replaces them.
 
 ## Transloco Locale & Messageformat
