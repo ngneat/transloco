@@ -2773,12 +2773,24 @@ describe('findScripts', () => {
     ).toHaveLength(1);
   });
 
+  it(`GIVEN every kind of JSON literal around the scripts
+      WHEN the scripts are located
+      THEN the file is read`, () => {
+    expect(
+      findScripts(
+        `{ "a": [true, false, null, 0, -1.5e+3, 12E2], "scripts": { "x": "y" }, "b": {} }`,
+      ),
+    ).toHaveLength(1);
+  });
+
   it.each([
     ['empty', ''],
     ['an array', '[]'],
     ['cut short', '{ "scripts": { "a": '],
     ['holding a trailing comma', '{ "scripts": { "a": "b", } }'],
     ['followed by text', '{ "scripts": {} } x'],
+    ['holding a bare word', '{ "scripts": { "a": "b" }, "c": undefined }'],
+    ['holding a malformed number', '{ "scripts": { "a": "b" }, "c": 01 }'],
   ])(
     `GIVEN a package.json that is %s
       WHEN the scripts are located
