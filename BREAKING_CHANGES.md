@@ -50,7 +50,7 @@ nx migrate @jsverse/transloco  # Nx
 
 ## Transloco Schematics
 
-- The `join` and `split` schematics are superseded by `transloco join` and `transloco split` of `@jsverse/transloco-cli`. They keep working, and will be deprecated in Transloco v10; they log a notice saying so. They now ignore the files that are not `.json` in the translations root and in the source folder, which used to fail the run, and `split` skips a root file whose language has no joined file instead of writing `undefined` into it. `split` also restores a scope folder nested in another one from the dotted key `join` stores it under, such as `admin.users`; before, the nested folder was left stale and the next `join` failed with a duplicate key.
+- The `join` and `split` schematics are superseded by `transloco join` and `transloco split` of `@jsverse/transloco-cli`. They keep working, and will be deprecated in Transloco v10; they log a notice saying so. They now ignore the files that are not `.json` in the translations root and in the source folder, which used to fail the run, and a root or source file has to be named exactly `<lang>.json`: one such as `es.vendor.json` is no longer processed as the language `es`, and `split` skips a root file whose language has no joined file instead of writing `undefined` into it. `split` also restores a scope folder nested in another one from the dotted key `join` stores it under, such as `admin.users`; before, the nested folder was left stale and the next `join` failed with a duplicate key.
 
 ## Transloco Keys Manager, Optimize, Scoped Libs & Validator
 
