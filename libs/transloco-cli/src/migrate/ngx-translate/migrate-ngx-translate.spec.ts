@@ -7,10 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { migrateNgxTranslate } from './migrate-ngx-translate';
 
-/**
- * What the migration of the schematic wrote, recorded from it before it moved:
- * every `expected` below is the output of that code for that input.
- */
+/** What the migration writes into the templates and the sources of a folder, and what it prints. */
 describe('migrateNgxTranslate', () => {
   const originalCwd = process.cwd();
   let dir: string;
@@ -103,6 +100,24 @@ describe('migrateNgxTranslate', () => {
   <app-card [header]="'home.card.header' | transloco" [body]="('home.card.body' | transloco) + ': ' + (n | number: '1.0-2')"></app-card>
   <p transloco='home.intro'>Intro</p>
 </div>
+`);
+    });
+
+    it(`GIVEN the pipe in the value of a structural directive
+        WHEN the migration runs
+        THEN its name is rewritten like the one of a property binding`, () => {
+      write(
+        'app/a.html',
+        `<p *ngIf="'a.title' | translate as title">{{ title }}</p>
+<li *ngFor="let item of items | async" [title]="item | translate"></li>
+`,
+      );
+
+      migrateNgxTranslate({ input: path.join(dir, 'app') });
+
+      expect(read('app/a.html'))
+        .toBe(`<p *ngIf="'a.title' | transloco as title">{{ title }}</p>
+<li *ngFor="let item of items | async" [title]="item | transloco"></li>
 `);
     });
 
@@ -302,6 +317,64 @@ import { TranslocoModule } from '@jsverse/transloco';
   exports: [TranslocoModule],
 })
 export class SharedModule {}
+`);
+    });
+
+    it(`GIVEN a module whose source says "from" below the TranslateModule
+        WHEN the migration runs
+        THEN the module is still replaced, with its forRoot() call`, () => {
+      write(
+        'app/app.module.ts',
+        `import { NgModule } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
+
+@NgModule({
+  imports: [TranslateModule.forRoot({ defaultLanguage: 'en' })],
+})
+export class AppModule {
+  // The language is read from the browser.
+}
+`,
+      );
+
+      migrateNgxTranslate({ input: path.join(dir, 'app') });
+
+      expect(read('app/app.module.ts'))
+        .toBe(`import { NgModule } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
+
+@NgModule({
+  imports: [TranslocoModule],
+})
+export class AppModule {
+  // The language is read from the browser.
+}
+`);
+    });
+
+    it(`GIVEN an import with a type modifier on a symbol without a counterpart
+        WHEN the migration runs
+        THEN the modifier is kept, and a type of Transloco is not imported twice`, () => {
+      write(
+        'app/a.ts',
+        `import { type TranslocoConfig, TranslocoService } from '@jsverse/transloco';
+import { type TranslationObject, type TranslateService, TranslateLoader } from '@ngx-translate/core';
+
+export class A {
+  constructor(private translate: TranslateService, private config: TranslocoConfig) {}
+}
+`,
+      );
+
+      migrateNgxTranslate({ input: path.join(dir, 'app') });
+
+      expect(read('app/a.ts'))
+        .toBe(`import { type TranslocoConfig, TranslocoService } from '@jsverse/transloco';
+import { type TranslationObject, TranslateLoader } from '@ngx-translate/core';
+
+export class A {
+  constructor(private translate: TranslocoService, private config: TranslocoConfig) {}
+}
 `);
     });
 
