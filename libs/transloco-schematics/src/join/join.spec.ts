@@ -1,4 +1,6 @@
+import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
+import * as os from 'node:os';
 import * as path from 'node:path';
 
 import {
@@ -207,6 +209,63 @@ describe('Join', () => {
       const tree = await schematicRunner.runSchematic('join', options, appTree);
 
       expect(tree.readContent('/dist-i18n/es.json')).toMatchSnapshot();
+    });
+  });
+  describe('notice and failures', () => {
+    it(`GIVEN a workspace with translation files
+        WHEN join schematic runs
+        THEN the notice that it will be deprecated is logged exactly once`, async () => {
+      const warnings: string[] = [];
+      const subscription = schematicRunner.logger.subscribe(
+        ({ level, message }) => {
+          if (level === 'warn') warnings.push(message);
+        },
+      );
+
+      await schematicRunner.runSchematic('join', options, appTree);
+      subscription.unsubscribe();
+
+      expect(warnings).toEqual([
+        'The "join" schematic will be deprecated in Transloco v10. Run "transloco join" from @jsverse/transloco-cli instead.',
+      ]);
+    });
+
+    it(`GIVEN a scope folder and a root key of the same name
+        WHEN join schematic runs
+        THEN the run is rejected with the message of the duplicate key`, async () => {
+      appTree.overwrite(
+        'src/assets/i18n/es.json',
+        JSON.stringify({ scope: 'defined in the root' }),
+      );
+      appTree.create(
+        'src/assets/i18n/scope/es.json',
+        JSON.stringify(translationMocks.scopeEs),
+      );
+
+      await expect(
+        schematicRunner.runSchematic('join', options, appTree),
+      ).rejects.toThrow(
+        /^The key "scope" is defined in both .*es\.json and .*scope\/es\.json, rename one and run the command again\.$/,
+      );
+    });
+
+    it(`GIVEN an out folder from an earlier run on the disk and a failing join
+        WHEN join schematic runs
+        THEN the earlier output is left in place`, async () => {
+      const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'join-out-'));
+      const previous = path.join(outDir, 'es.json');
+      fs.writeFileSync(previous, '{}');
+      appTree.overwrite('src/assets/i18n/es.json', '{ not json');
+
+      try {
+        await expect(
+          schematicRunner.runSchematic('join', { ...options, outDir }, appTree),
+        ).rejects.toThrow(/Invalid JSON/);
+
+        expect(fs.existsSync(previous)).toBe(true);
+      } finally {
+        fs.rmSync(outDir, { recursive: true, force: true });
+      }
     });
   });
 });
