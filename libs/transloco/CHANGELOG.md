@@ -1,3 +1,16 @@
+## 8.4.1 (2026-12-12)
+
+
+### 🩹 Fixes
+
+- prevent prototype pollution in translateObject ([GHSA-p66w-84wg-5j29](https://github.com/jsverse/transloco/security/advisories/GHSA-p66w-84wg-5j29))
+
+### ❤️  Thank You
+
+- Indiras Maziukas
+- Minijus Laukaitis
+- Shahar Kazaz
+
 ## 8.4.0 (2026-06-13)
 
 
