@@ -1,3 +1,26 @@
+## 9.0.0-alpha.5 (2026-12-12)
+
+### 🚀 Features
+
+- ⚠️  ship the CLI tool packages as ESM ([#1043](https://github.com/jsverse/transloco/pull/1043))
+
+### 🩹 Fixes
+
+- declare missing package deps and lint manifests ([#1033](https://github.com/jsverse/transloco/pull/1033))
+
+### 🔥 Performance
+
+- ⚠️  **cli:** replace chalk, ora and fs-extra ([#1044](https://github.com/jsverse/transloco/pull/1044))
+
+### ⚠️  Breaking Changes
+
+- **cli:** replace chalk, ora and fs-extra  ([#1044](https://github.com/jsverse/transloco/pull/1044))
+- ship the CLI tool packages as ESM  ([#1043](https://github.com/jsverse/transloco/pull/1043))
+
+### ❤️ Thank You
+
+- Shahar Kazaz @shaharkazaz
+
 ## 9.0.0-alpha.4 (2026-09-26)
 
 This was a version bump only for transloco-optimize to align it with other projects, there were no code changes.

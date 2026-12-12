@@ -1,3 +1,34 @@
+## 9.0.0-alpha.5 (2026-12-12)
+
+### 🚀 Features
+
+- ⚠️  ship the CLI tool packages as ESM ([#1043](https://github.com/jsverse/transloco/pull/1043))
+- **cli:** add unified transloco CLI ([#1041](https://github.com/jsverse/transloco/pull/1041))
+- ⚠️  **scoped-libs:** remove the webpack plugin ([#1042](https://github.com/jsverse/transloco/pull/1042))
+
+### 🩹 Fixes
+
+- declare missing package deps and lint manifests ([#1033](https://github.com/jsverse/transloco/pull/1033))
+- **keys-manager:** resolve scope alias prefix in ts keys ([#1035](https://github.com/jsverse/transloco/pull/1035))
+- **keys-manager:** resolve shadowed t() to the innermost block ([#1036](https://github.com/jsverse/transloco/pull/1036))
+- **transloco:** prevent prototype pollution in translateObject ([#1068](https://github.com/jsverse/transloco/pull/1068))
+
+### 🔥 Performance
+
+- ⚠️  **cli:** replace chalk, ora and fs-extra ([#1044](https://github.com/jsverse/transloco/pull/1044))
+
+### ⚠️  Breaking Changes
+
+- **cli:** replace chalk, ora and fs-extra  ([#1044](https://github.com/jsverse/transloco/pull/1044))
+- ship the CLI tool packages as ESM  ([#1043](https://github.com/jsverse/transloco/pull/1043))
+- **scoped-libs:** remove the webpack plugin  ([#1042](https://github.com/jsverse/transloco/pull/1042))
+
+### ❤️ Thank You
+
+- Hermann Björgvin
+- pkurcx
+- Shahar Kazaz @shaharkazaz
+
 ## 9.0.0-alpha.4 (2026-09-26)
 
 ### 🚀 Features
